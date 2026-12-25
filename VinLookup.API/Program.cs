@@ -43,6 +43,7 @@ builder.Services.AddHttpClient<ICarPhotoClient, WikimediaPhotoClient>(client =>
 }).RemoveAllLoggers();
 
 builder.Services.AddScoped<IVinService, VinService>();
+builder.Services.AddScoped<ICarPhotoService, CarPhotoService>();
 builder.Services.AddSingleton<IVinPdfService, VinPdfService>();
 
 builder.Services.AddRateLimiter(options =>

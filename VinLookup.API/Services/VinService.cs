@@ -35,10 +35,10 @@ public class VinService(
     // Defines the labels and their display order.
     private static readonly (string Label, Func<NhtsaVehicle, string?> Read)[] FieldMap =
     [
-        ("Make", v => v.Make),
-        ("Model", v => v.Model),
-        ("Series", v => v.Series),
-        ("Model year", v => v.ModelYear),
+        (FieldLabels.Make, v => v.Make),
+        (FieldLabels.Model, v => v.Model),
+        (FieldLabels.Series, v => v.Series),
+        (FieldLabels.ModelYear, v => v.ModelYear),
         ("Trim", v => v.Trim),
         ("Body class", v => v.BodyClass),
         ("Engine displacement (L)", v => FormatDisplacement(v.DisplacementL)),

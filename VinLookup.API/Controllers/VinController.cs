@@ -8,7 +8,8 @@ namespace VinLookup.API.Controllers;
 
 [ApiController]
 [Route("api/vin")]
-public class VinController(IVinService vinService, IVinPdfService pdfService) : ControllerBase
+public class VinController(
+    IVinService vinService, IVinPdfService pdfService, ICarPhotoService photoService) : ControllerBase
 {
     public const string RateLimitPolicy = "vin";
 
@@ -33,6 +34,17 @@ public class VinController(IVinService vinService, IVinPdfService pdfService) : 
         return result.Status == ServiceStatus.Ok
             ? File(pdfService.Generate(result.Value!), "application/pdf", $"vin-{result.Value!.Vin}.pdf")
             : Error(result.Status, result.Error);
+    }
+
+    /// <summary>Example photos of the model; separate from the lookup, so the lookup does not wait for them.</summary>
+    [HttpGet("{vin}/photos")]
+    [EnableRateLimiting(RateLimitPolicy)]
+    [ProducesResponseType<List<CarPhotoDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetPhotos(string vin, CancellationToken cancellationToken)
+    {
+        var result = await photoService.GetPhotosAsync(vin, cancellationToken);
+        return result.Status == ServiceStatus.Ok ? Ok(result.Value) : Error(result.Status, result.Error);
     }
 
     [HttpPost("compare")]
