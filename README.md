@@ -31,7 +31,11 @@ Stack: .NET 8, EF Core 8 with SQL Server, QuestPDF, Swagger, Bootstrap 5, xUnit.
    startup project: `Update-Database`.
 3. In Visual Studio, right-click the solution, choose **Configure Startup Projects**, then
    **Multiple startup projects**, and set `VinLookup.API` and `VinLookup.MVC` to **Start**.
-4. Press F5.
+4. Press F5. Both projects must start: when only the MVC site runs, it shows "The API is not running."
+
+If every request answers "The database is not available", check that LocalDB starts:
+`sqllocaldb start MSSQLLocalDB`. When it fails, the reason is in `error.log` under
+`%LOCALAPPDATA%\Microsoft\Microsoft SQL Server Local DB\Instances\MSSQLLocalDB`.
 
 | App | Address |
 | --- | --- |
@@ -47,7 +51,7 @@ If you change the API port, update `ApiBaseUrl` in `VinLookup.MVC/appsettings.js
 | GET | `/api/vin/{vin}` | Vehicle details and recalls |
 | GET | `/api/vin/{vin}/pdf` | The same as a PDF file |
 | POST | `/api/vin/compare` | Compares 2 or 3 VINs, body `{ "vins": ["...", "..."] }` |
-| GET | `/api/vin/history?count=10` | Latest searches |
+| GET | `/api/vin/history?count=10` | Latest searches, one row per VIN |
 | DELETE | `/api/vin/history/{id}` | Deletes one search |
 
 The first three allow 30 requests per minute per IP address. The MVC site calls the API from the server,
