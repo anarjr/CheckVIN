@@ -1,7 +1,11 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;
+using VinLookup.API.Controllers;
 using VinLookup.API.Data;
 using VinLookup.API.Interfaces;
+using VinLookup.API.Middleware;
 using VinLookup.API.Services;
 using VinLookup.API.Services.Nhtsa;
 
@@ -31,7 +35,24 @@ builder.Services.AddHttpClient<INhtsaRecallClient, NhtsaRecallClient>(client =>
 builder.Services.AddScoped<IVinService, VinService>();
 builder.Services.AddSingleton<IVinPdfService, VinPdfService>();
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(VinController.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+    options.OnRejected = async (context, cancellationToken) =>
+        await context.HttpContext.Response.WriteAsJsonAsync(new ProblemDetails
+        {
+            Status = StatusCodes.Status429TooManyRequests,
+            Title = "Too Many Requests",
+            Detail = "Too many requests, wait a minute and try again"
+        }, options: null, contentType: "application/problem+json", cancellationToken);
+});
+
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -40,6 +61,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRateLimiter();
 app.MapControllers();
 
 app.Run();

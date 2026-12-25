@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using VinLookup.API.Common;
 using VinLookup.API.DTOs;
 using VinLookup.API.Interfaces;
@@ -9,10 +10,14 @@ namespace VinLookup.API.Controllers;
 [Route("api/vin")]
 public class VinController(IVinService vinService, IVinPdfService pdfService) : ControllerBase
 {
+    public const string RateLimitPolicy = "vin";
+
     [HttpGet("{vin}")]
+    [EnableRateLimiting(RateLimitPolicy)]
     [ProducesResponseType<VinResultDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Get(string vin, CancellationToken cancellationToken)
     {
@@ -21,6 +26,7 @@ public class VinController(IVinService vinService, IVinPdfService pdfService) : 
     }
 
     [HttpGet("{vin}/pdf")]
+    [EnableRateLimiting(RateLimitPolicy)]
     public async Task<IActionResult> GetPdf(string vin, CancellationToken cancellationToken)
     {
         var result = await vinService.DecodeAsync(vin, cancellationToken, saveSearch: false);
@@ -30,6 +36,7 @@ public class VinController(IVinService vinService, IVinPdfService pdfService) : 
     }
 
     [HttpPost("compare")]
+    [EnableRateLimiting(RateLimitPolicy)]
     [ProducesResponseType<CompareDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Compare(CompareRequestDto request, CancellationToken cancellationToken)
