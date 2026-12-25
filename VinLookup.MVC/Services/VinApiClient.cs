@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using VinLookup.MVC.Models;
@@ -9,7 +10,12 @@ public class VinApiClient(HttpClient http, ILogger<VinApiClient> logger) : IVinA
 {
     private const string InvalidVinMessage =
         "A VIN must have exactly 17 characters: digits and letters, without I, O and Q.";
+    private const string NotRunningMessage = "The API is not running.";
     private const string UnreachableMessage = "The VIN service cannot be reached, try again later.";
+    private const string TimeoutMessage = "The VIN service took too long to answer, try again later.";
+    private const string UnexpectedAnswerMessage = "The VIN service sent an unexpected answer.";
+    private const string UnavailableMessage = "The VIN service is unavailable, try again later.";
+    private const string ServerErrorMessage = "Something went wrong on the server.";
 
     public Task<ApiResult<VinResult>> DecodeAsync(string? vin, CancellationToken cancellationToken = default) =>
         IsSafePathSegment(vin)
@@ -69,14 +75,25 @@ public class VinApiClient(HttpClient http, ILogger<VinApiClient> logger) : IVinA
                     return ApiResult<T>.Fail(await ReadErrorAsync(response, cancellationToken));
 
                 var value = await read(response);
-                return value is null ? ApiResult<T>.Fail(UnreachableMessage) : ApiResult<T>.Ok(value);
+                return value is null ? ApiResult<T>.Fail(UnexpectedAnswerMessage) : ApiResult<T>.Ok(value);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 logger.LogWarning("VinLookup.API timed out");
-                return ApiResult<T>.Fail(UnreachableMessage);
+                return ApiResult<T>.Fail(TimeoutMessage);
             }
-            catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException)
+            catch (Exception ex) when (ex is JsonException or NotSupportedException)
+            {
+                logger.LogWarning(ex, "VinLookup.API sent an unexpected body");
+                return ApiResult<T>.Fail(UnexpectedAnswerMessage);
+            }
+            catch (HttpRequestException ex) when (ex.InnerException is SocketException
+                                                  { SocketErrorCode: SocketError.ConnectionRefused })
+            {
+                logger.LogWarning(ex, "VinLookup.API refused the connection");
+                return ApiResult<T>.Fail(NotRunningMessage);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException)
             {
                 logger.LogWarning(ex, "VinLookup.API call failed");
                 return ApiResult<T>.Fail(UnreachableMessage);
@@ -95,7 +112,7 @@ public class VinApiClient(HttpClient http, ILogger<VinApiClient> logger) : IVinA
                 var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(cancellationToken);
                 if (!string.IsNullOrWhiteSpace(problem?.Detail)) return problem.Detail;
             }
-            catch (JsonException)
+            catch (Exception ex) when (ex is JsonException or NotSupportedException)
             {
                 // Not a ProblemDetails body; use the generic text below.
             }
@@ -106,8 +123,8 @@ public class VinApiClient(HttpClient http, ILogger<VinApiClient> logger) : IVinA
             HttpStatusCode.BadRequest => "The request is not valid.",
             HttpStatusCode.NotFound => "Nothing was found.",
             HttpStatusCode.TooManyRequests => "Too many requests, wait a minute and try again.",
-            HttpStatusCode.ServiceUnavailable => UnreachableMessage,
-            _ => "Something went wrong in the VIN service, try again later."
+            HttpStatusCode.ServiceUnavailable => UnavailableMessage,
+            _ => ServerErrorMessage
         };
     }
 

@@ -24,7 +24,7 @@
         <h2 class="h5">Recent searches</h2>
         @if (Model.RecentSearchesError is not null)
         {
-            <p class="text-muted">Recent searches could not be loaded.</p>
+            <p class="text-muted">Recent searches could not be loaded. @Model.RecentSearchesError</p>
         }
         else if (Model.RecentSearches.Count == 0)
         {
