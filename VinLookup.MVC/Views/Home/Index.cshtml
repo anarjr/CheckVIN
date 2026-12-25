@@ -14,9 +14,10 @@
                         <input class="form-control form-control-lg vin vin-input" id="vin" name="vin" value="@Model.Vin"
                                placeholder="e.g. 1HGCM82633A004352" pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}"
                                required autocomplete="off" spellcheck="false" autofocus />
-                        <button class="btn btn-primary px-4" type="submit">Check</button>
+                        <button class="btn btn-primary px-4" type="submit" data-loading-text="Checking...">Check</button>
                         <div class="invalid-feedback">Enter 17 characters: digits and letters, without I, O and Q.</div>
                     </div>
+                    <p class="text-muted small mt-2 mb-0 d-none" data-loading-note role="status">First lookup of a VIN can take up to 15 seconds.</p>
                 </form>
             </div>
         </div>

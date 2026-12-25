@@ -23,7 +23,8 @@
             </div>
         }
     </div>
-    <div class="mt-3"><button class="btn btn-primary" type="submit">Compare</button></div>
+    <div class="mt-3"><button class="btn btn-primary" type="submit" data-loading-text="Comparing...">Compare</button></div>
+    <p class="text-muted small mt-2 mb-0 d-none" data-loading-note role="status">First lookup of a VIN can take up to 15 seconds.</p>
 </form>
 
 @if (Model.Result is { } result)
