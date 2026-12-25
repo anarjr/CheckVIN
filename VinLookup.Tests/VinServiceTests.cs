@@ -134,9 +134,27 @@ public sealed class VinServiceTests : IDisposable
         Assert.False(rows["Model year"].IsDifferent);
         Assert.True(rows["Model"].IsDifferent);
         Assert.Equal(["Accord", "Civic"], rows["Model"].Values);
-        Assert.True(rows["Trim"].IsDifferent);
+        Assert.False(rows["Trim"].IsDifferent);
         Assert.Equal(["-", "LX"], rows["Trim"].Values);
         Assert.False(rows.ContainsKey("Doors"));
+    }
+
+    [Theory]
+    [InlineData("LX", "EX", "", true)]
+    [InlineData("LX", "", "EX", true)]
+    [InlineData("LX", " lx ", "", false)]
+    [InlineData("LX", "", "", false)]
+    [InlineData("LX", "-", "LX", false)]
+    public async Task Compare_ThreeVins_IgnoresUnknownValues(string a, string b, string c, bool expected)
+    {
+        const string vinC = "11111111111111111";
+        _decode.Vehicles[VinA] = new NhtsaVehicle { Make = "HONDA", Trim = a };
+        _decode.Vehicles[VinB] = new NhtsaVehicle { Make = "HONDA", Trim = b };
+        _decode.Vehicles[vinC] = new NhtsaVehicle { Make = "HONDA", Trim = c };
+
+        var result = await _service.CompareAsync([VinA, VinB, vinC]);
+
+        Assert.Equal(expected, result.Value!.Rows.Single(r => r.Label == "Trim").IsDifferent);
     }
 
     [Theory]

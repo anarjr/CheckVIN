@@ -216,7 +216,11 @@ public class VinService(
             {
                 Label = label,
                 Values = values,
-                IsDifferent = values.Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1
+                IsDifferent = values
+                    .Select(v => v.Trim())
+                    .Where(v => v != Unknown)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count() > 1
             });
         }
         return rows;

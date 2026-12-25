@@ -17,5 +17,7 @@ public class CompareRowDto
 
     /// <summary>One value per VIN, in request order; "-" when unknown.</summary>
     public List<string> Values { get; set; } = [];
+
+    /// <summary>True when at least two known values differ; unknown values are ignored.</summary>
     public bool IsDifferent { get; set; }
 }
