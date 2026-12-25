@@ -1,0 +1,8 @@
+@model PhotosViewModel
+@if (Model.Photos.FirstOrDefault() is { } photo)
+{
+    <img class="car-photo car-photo-thumb rounded" src="@photo.ThumbUrl" alt="@Model.Alt" loading="lazy" />
+    <div class="small fw-normal mb-2">
+        <a class="link-secondary" href="@photo.PageUrl" target="_blank" rel="noopener">Photo: @photo.Author, @photo.License</a>
+    </div>
+}

@@ -36,7 +36,11 @@
                     <th scope="col"></th>
                     @foreach (var car in result.Results)
                     {
-                        <th scope="col">
+                        <th scope="col" class="align-bottom">
+                            <div data-fragment-error=""
+                                 data-fragment-url="@Url.Action("Photos", "Vin", new { vin = car.Vin, name = car.DisplayName, thumbnail = true })">
+                                <span class="spinner-border spinner-border-sm text-muted" aria-hidden="true"></span>
+                            </div>
                             <div>@car.DisplayName</div>
                             <a class="vin small fw-normal" asp-action="Details" asp-route-vin="@car.Vin">@car.Vin</a>
                         </th>
@@ -66,5 +70,7 @@
             </tfoot>
         </table>
     </div>
-    <p class="text-muted small mt-2">Highlighted rows are different.</p>
+    <p class="text-muted small mt-2">
+        Highlighted rows are different. Photos are examples of the model from Wikimedia Commons, not these exact cars.
+    </p>
 }

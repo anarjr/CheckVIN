@@ -15,3 +15,7 @@
     aspect-ratio: 4 / 3;
     object-fit: cover;
 }
+
+.car-photo-thumb {
+    max-width: 160px;
+}

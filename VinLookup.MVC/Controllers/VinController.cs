@@ -26,10 +26,12 @@ public class VinController(IVinApiClient api) : Controller
 
     /// <summary>HTML fragment that the page loads after it is shown. A failure looks the same as no photos.</summary>
     /// <param name="name">Car name for the alt text; the caller already knows it.</param>
-    public async Task<IActionResult> Photos(string? vin, string? name, CancellationToken cancellationToken)
+    /// <param name="thumbnail">Only the first photo, and nothing at all when there is none.</param>
+    public async Task<IActionResult> Photos(
+        string? vin, string? name, CancellationToken cancellationToken, bool thumbnail = false)
     {
         var result = await api.GetPhotosAsync(vin, cancellationToken);
-        return PartialView("_Photos", new PhotosViewModel
+        return PartialView(thumbnail ? "_PhotoThumbnail" : "_Photos", new PhotosViewModel
         {
             Photos = result.Value ?? [],
             Alt = string.IsNullOrWhiteSpace(name) ? "Example photo of this model" : name
