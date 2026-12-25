@@ -38,6 +38,15 @@
         {
             <p class="text-muted small mt-2">Not known: @string.Join(", ", Model.MissingFields)</p>
         }
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-header">Photos</div>
+            <div class="card-body" aria-live="polite" data-fragment-error="No photos found for this model."
+                 data-fragment-url="@Url.Action("Photos", "Vin", new { vin = Model.Vin, name = Model.DisplayName })">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                <span class="text-muted">Looking for photos...</span>
+            </div>
+        </div>
     </div>
 
     <div class="col-lg-6">

@@ -20,3 +20,11 @@ public class HistoryViewModel
     public List<VinSearch> Searches { get; set; } = [];
     public string? Error { get; set; }
 }
+
+public class PhotosViewModel
+{
+    public List<CarPhoto> Photos { get; set; } = [];
+
+    /// <summary>For example "2003 HONDA Accord".</summary>
+    public string Alt { get; set; } = string.Empty;
+}

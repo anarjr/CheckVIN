@@ -59,3 +59,14 @@ window.addEventListener('pageshow', () => {
     document.querySelectorAll('[data-loading-text], [data-loading-link]').forEach(stopLoading);
     document.querySelectorAll('[data-loading-note]').forEach(note => note.classList.add('d-none'));
 });
+
+// Parts that are slow to load: the page shows a placeholder, which is replaced by the HTML of the given URL.
+document.querySelectorAll('[data-fragment-url]').forEach(async element => {
+    try {
+        const response = await fetch(element.dataset.fragmentUrl);
+        if (!response.ok) throw new Error(`Status ${response.status}`);
+        element.innerHTML = await response.text();
+    } catch {
+        element.textContent = element.dataset.fragmentError;
+    }
+});

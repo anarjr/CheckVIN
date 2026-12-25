@@ -28,6 +28,8 @@ public record Recall(
     string? Consequence,
     string? Remedy);
 
+public record CarPhoto(string ThumbUrl, string PageUrl, string Author, string License);
+
 public record CompareResult(List<VinResult> Results, List<CompareRow> Rows);
 
 public record CompareRow(string Label, List<string> Values, bool IsDifferent);

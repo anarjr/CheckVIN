@@ -10,6 +10,9 @@ public interface IVinApiClient
     /// <summary>The caller owns the returned stream.</summary>
     Task<ApiResult<Stream>> GetPdfAsync(string? vin, CancellationToken cancellationToken = default);
 
+    /// <summary>Example photos of the model; the list can be empty.</summary>
+    Task<ApiResult<List<CarPhoto>>> GetPhotosAsync(string? vin, CancellationToken cancellationToken = default);
+
     Task<ApiResult<CompareResult>> CompareAsync(
         IEnumerable<string> vins, CancellationToken cancellationToken = default);
 

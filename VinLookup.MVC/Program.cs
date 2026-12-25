@@ -30,7 +30,7 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.MapControllerRoute("vin", "Vin/{action}/{vin}", new { controller = "Vin" },
-    new { action = "Details|Pdf" });
+    new { action = "Details|Pdf|Photos" });
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

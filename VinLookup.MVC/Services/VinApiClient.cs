@@ -37,6 +37,12 @@ public class VinApiClient(HttpClient http, ILogger<VinApiClient> logger) : IVinA
                 cancellationToken)
             : Task.FromResult(ApiResult<Stream>.Fail(InvalidVinMessage));
 
+    public Task<ApiResult<List<CarPhoto>>> GetPhotosAsync(
+        string? vin, CancellationToken cancellationToken = default) =>
+        IsSafePathSegment(vin)
+            ? GetJsonAsync<List<CarPhoto>>($"api/vin/{Uri.EscapeDataString(vin!)}/photos", cancellationToken)
+            : Task.FromResult(ApiResult<List<CarPhoto>>.Fail(InvalidVinMessage));
+
     public Task<ApiResult<CompareResult>> CompareAsync(
         IEnumerable<string> vins, CancellationToken cancellationToken = default) =>
         SendAsync(

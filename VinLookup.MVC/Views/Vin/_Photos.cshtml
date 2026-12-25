@@ -1,0 +1,22 @@
+@model PhotosViewModel
+@if (Model.Photos.Count == 0)
+{
+    <p class="text-muted mb-0">No photos found for this model.</p>
+}
+else
+{
+    <p class="text-muted small">Example photos of this model from Wikimedia Commons, not this exact car.</p>
+    <div class="row row-cols-1 row-cols-sm-2 g-3">
+        @foreach (var photo in Model.Photos)
+        {
+            <div class="col">
+                <figure class="mb-0">
+                    <img class="car-photo rounded" src="@photo.ThumbUrl" alt="@Model.Alt" loading="lazy" />
+                    <figcaption class="small mt-1">
+                        <a class="link-secondary" href="@photo.PageUrl" target="_blank" rel="noopener">Photo: @photo.Author, @photo.License</a>
+                    </figcaption>
+                </figure>
+            </div>
+        }
+    </div>
+}
