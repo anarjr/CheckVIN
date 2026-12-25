@@ -1,0 +1,54 @@
+using Microsoft.AspNetCore.Mvc;
+using VinLookup.API.Common;
+using VinLookup.API.DTOs;
+using VinLookup.API.Interfaces;
+
+namespace VinLookup.API.Controllers;
+
+[ApiController]
+[Route("api/vin")]
+public class VinController(IVinService vinService) : ControllerBase
+{
+    [HttpGet("{vin}")]
+    [ProducesResponseType<VinResultDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> Get(string vin, CancellationToken cancellationToken)
+    {
+        var result = await vinService.DecodeAsync(vin, cancellationToken);
+        return result.Status == ServiceStatus.Ok ? Ok(result.Value) : Error(result.Status, result.Error);
+    }
+
+    [HttpPost("compare")]
+    [ProducesResponseType<CompareDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Compare(CompareRequestDto request, CancellationToken cancellationToken)
+    {
+        var result = await vinService.CompareAsync(request.Vins, cancellationToken);
+        return result.Status == ServiceStatus.Ok ? Ok(result.Value) : Error(result.Status, result.Error);
+    }
+
+    [HttpGet("history")]
+    public async Task<ActionResult<List<VinSearchDto>>> History(
+        CancellationToken cancellationToken, [FromQuery] int count = 10) =>
+        await vinService.GetHistoryAsync(count, cancellationToken);
+
+    [HttpDelete("history/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteHistory(int id, CancellationToken cancellationToken) =>
+        await vinService.DeleteHistoryAsync(id, cancellationToken)
+            ? NoContent()
+            : Error(ServiceStatus.NotFound, "This search no longer exists");
+
+    private ObjectResult Error(ServiceStatus status, string? message) => Problem(
+        detail: message,
+        statusCode: status switch
+        {
+            ServiceStatus.Invalid => StatusCodes.Status400BadRequest,
+            ServiceStatus.NotFound => StatusCodes.Status404NotFound,
+            ServiceStatus.Unavailable => StatusCodes.Status503ServiceUnavailable,
+            _ => StatusCodes.Status500InternalServerError
+        });
+}

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VinLookup.API.Data;
 using VinLookup.API.Interfaces;
+using VinLookup.API.Services;
 using VinLookup.API.Services.Nhtsa;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddMemoryCache();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
@@ -22,6 +24,8 @@ builder.Services.AddHttpClient<INhtsaRecallClient, NhtsaRecallClient>(client =>
     client.BaseAddress = new Uri("https://api.nhtsa.gov/");
     client.Timeout = TimeSpan.FromSeconds(10);
 }).RemoveAllLoggers();
+
+builder.Services.AddScoped<IVinService, VinService>();
 
 var app = builder.Build();
 
