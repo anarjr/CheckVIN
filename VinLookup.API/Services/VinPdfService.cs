@@ -83,7 +83,9 @@ public class VinPdfService : IVinPdfService
 
         if (result.Recalls.Count == 0)
         {
-            column.Item().Text("No recalls found");
+            column.Item().Text("No recalls found in NHTSA data");
+            column.Item().Text("NHTSA may not recognise every model name; check with an official dealer.")
+                .FontColor(Colors.Grey.Darken1);
             return;
         }
 
