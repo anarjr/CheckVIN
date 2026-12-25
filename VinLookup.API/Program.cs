@@ -8,6 +8,7 @@ using VinLookup.API.Interfaces;
 using VinLookup.API.Middleware;
 using VinLookup.API.Services;
 using VinLookup.API.Services.Nhtsa;
+using VinLookup.API.Services.Wikimedia;
 
 QuestPDF.Settings.License = LicenseType.Community;
 
@@ -30,6 +31,15 @@ builder.Services.AddHttpClient<INhtsaRecallClient, NhtsaRecallClient>(client =>
 {
     client.BaseAddress = new Uri("https://api.nhtsa.gov/");
     client.Timeout = TimeSpan.FromSeconds(10);
+}).RemoveAllLoggers();
+builder.Services.AddHttpClient<ICarPhotoClient, WikimediaPhotoClient>(client =>
+{
+    client.BaseAddress = new Uri("https://commons.wikimedia.org/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+
+    // Wikimedia blocks clients without a descriptive User-Agent.
+    client.DefaultRequestHeaders.UserAgent.ParseAdd(
+        "VinLookup/1.0 (student project; https://github.com/anarjr/CheckVIN)");
 }).RemoveAllLoggers();
 
 builder.Services.AddScoped<IVinService, VinService>();
