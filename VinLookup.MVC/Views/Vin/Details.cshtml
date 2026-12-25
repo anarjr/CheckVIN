@@ -1,0 +1,87 @@
+@model VinResult
+@{
+    ViewData["Title"] = Model.DisplayName;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@Model.DisplayName</h1>
+        <div class="vin text-muted">@Model.Vin</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" asp-action="Pdf" asp-route-vin="@Model.Vin">Download PDF</a>
+        <a class="btn btn-outline-primary" asp-action="Compare" asp-route-vins="@Model.Vin">Compare with another VIN</a>
+    </div>
+</div>
+
+@foreach (var warning in Model.Warnings)
+{
+    <div class="alert alert-warning" role="alert">@warning</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header">Vehicle</div>
+            <table class="table mb-0">
+                <tbody>
+                    @foreach (var field in Model.Fields)
+                    {
+                        <tr>
+                            <th scope="row" class="w-50 ps-3">@field.Label</th>
+                            <td>@field.Value</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.MissingFields.Count > 0)
+        {
+            <p class="text-muted small mt-2">Not known: @string.Join(", ", Model.MissingFields)</p>
+        }
+    </div>
+
+    <div class="col-lg-6">
+        <h2 class="h5">
+            Recalls
+            @if (Model.Recalls.Count > 0)
+            {
+                <span class="badge bg-danger">@Model.Recalls.Count</span>
+            }
+        </h2>
+        @if (!Model.RecallsChecked)
+        {
+            <div class="alert alert-secondary">Recalls could not be checked</div>
+        }
+        else if (Model.Recalls.Count == 0)
+        {
+            <div class="alert alert-success">No recalls found</div>
+        }
+        else
+        {
+            <p class="text-muted small">
+                Campaigns for this make, model and year. A dealer can confirm which ones apply to this exact car.
+            </p>
+        }
+        @foreach (var recall in Model.Recalls)
+        {
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between gap-2">
+                        <strong>@recall.CampaignNumber</strong>
+                        <span class="text-muted small">@recall.ReportReceivedDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span>
+                    </div>
+                    <div class="text-muted small mb-2">@recall.Component</div>
+                    <p class="small mb-2">@recall.Summary</p>
+                    @if (!string.IsNullOrWhiteSpace(recall.Consequence))
+                    {
+                        <p class="small mb-2"><strong>Consequence:</strong> @recall.Consequence</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(recall.Remedy))
+                    {
+                        <p class="small mb-0"><strong>Remedy:</strong> @recall.Remedy</p>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

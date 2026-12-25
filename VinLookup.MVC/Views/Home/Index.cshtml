@@ -1,0 +1,47 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Check a VIN";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h1 class="h3">Check a VIN</h1>
+                <p class="text-muted">Vehicle details and recall campaigns from the 17-character VIN.</p>
+                <form asp-controller="Vin" asp-action="Details" method="get" class="needs-validation" novalidate>
+                    <label class="form-label" for="vin">VIN</label>
+                    <div class="input-group has-validation">
+                        <input class="form-control form-control-lg vin vin-input" id="vin" name="vin" value="@Model.Vin"
+                               placeholder="e.g. 1HGCM82633A004352" pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}"
+                               required autocomplete="off" spellcheck="false" autofocus />
+                        <button class="btn btn-primary px-4" type="submit">Check</button>
+                        <div class="invalid-feedback">Enter 17 characters: digits and letters, without I, O and Q.</div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <h2 class="h5">Recent searches</h2>
+        @if (Model.RecentSearchesError is not null)
+        {
+            <p class="text-muted">Recent searches could not be loaded.</p>
+        }
+        else if (Model.RecentSearches.Count == 0)
+        {
+            <p class="text-muted">No searches yet.</p>
+        }
+        else
+        {
+            <div class="list-group shadow-sm">
+                @foreach (var search in Model.RecentSearches)
+                {
+                    <a class="list-group-item list-group-item-action d-flex flex-wrap justify-content-between gap-2"
+                       asp-controller="Vin" asp-action="Details" asp-route-vin="@search.Vin">
+                        <span class="vin">@search.Vin</span>
+                        <span class="text-muted">@search.ModelYear @search.Make @search.Model</span>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
