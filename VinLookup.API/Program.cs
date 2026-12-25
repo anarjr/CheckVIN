@@ -1,8 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 using VinLookup.API.Data;
 using VinLookup.API.Interfaces;
 using VinLookup.API.Services;
 using VinLookup.API.Services.Nhtsa;
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +29,7 @@ builder.Services.AddHttpClient<INhtsaRecallClient, NhtsaRecallClient>(client =>
 }).RemoveAllLoggers();
 
 builder.Services.AddScoped<IVinService, VinService>();
+builder.Services.AddSingleton<IVinPdfService, VinPdfService>();
 
 var app = builder.Build();
 

@@ -7,7 +7,7 @@ namespace VinLookup.API.Controllers;
 
 [ApiController]
 [Route("api/vin")]
-public class VinController(IVinService vinService) : ControllerBase
+public class VinController(IVinService vinService, IVinPdfService pdfService) : ControllerBase
 {
     [HttpGet("{vin}")]
     [ProducesResponseType<VinResultDto>(StatusCodes.Status200OK)]
@@ -18,6 +18,15 @@ public class VinController(IVinService vinService) : ControllerBase
     {
         var result = await vinService.DecodeAsync(vin, cancellationToken);
         return result.Status == ServiceStatus.Ok ? Ok(result.Value) : Error(result.Status, result.Error);
+    }
+
+    [HttpGet("{vin}/pdf")]
+    public async Task<IActionResult> GetPdf(string vin, CancellationToken cancellationToken)
+    {
+        var result = await vinService.DecodeAsync(vin, cancellationToken, saveSearch: false);
+        return result.Status == ServiceStatus.Ok
+            ? File(pdfService.Generate(result.Value!), "application/pdf", $"vin-{result.Value!.Vin}.pdf")
+            : Error(result.Status, result.Error);
     }
 
     [HttpPost("compare")]
