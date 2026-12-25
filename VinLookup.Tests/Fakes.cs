@@ -35,3 +35,16 @@ public class StubHttpHandler(HttpStatusCode status, string body) : HttpMessageHa
         HttpRequestMessage request, CancellationToken cancellationToken) =>
         Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body) });
 }
+
+/// <summary>Answers each request with the result of a function and records the URLs.</summary>
+public class RecordingHttpHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+{
+    public List<Uri> Requests { get; } = [];
+
+    protected override Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        Requests.Add(request.RequestUri!);
+        return Task.FromResult(respond(request));
+    }
+}
