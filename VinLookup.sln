@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VinLookup.API", "VinLookup.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VinLookup.MVC", "VinLookup.MVC\VinLookup.MVC.csproj", "{6AAF3614-9883-4BB3-9D84-7E06927474A7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VinLookup.Tests", "VinLookup.Tests\VinLookup.Tests.csproj", "{4D1611D2-2E02-450D-AC49-FA503F0917AB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{6AAF3614-9883-4BB3-9D84-7E06927474A7}.Release|x64.Build.0 = Release|Any CPU
 		{6AAF3614-9883-4BB3-9D84-7E06927474A7}.Release|x86.ActiveCfg = Release|Any CPU
 		{6AAF3614-9883-4BB3-9D84-7E06927474A7}.Release|x86.Build.0 = Release|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Debug|x64.Build.0 = Debug|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Debug|x86.Build.0 = Debug|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Release|x64.ActiveCfg = Release|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Release|x64.Build.0 = Release|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Release|x86.ActiveCfg = Release|Any CPU
+		{4D1611D2-2E02-450D-AC49-FA503F0917AB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
