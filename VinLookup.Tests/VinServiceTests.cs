@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using VinLookup.API.Common;
 using VinLookup.API.Data;
+using VinLookup.API.Entities;
 using VinLookup.API.Services;
 using VinLookup.API.Services.Nhtsa;
 
@@ -28,7 +29,7 @@ public sealed class VinServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Decode_SecondCall_UsesCacheAndSavesBothSearches()
+    public async Task Decode_SecondCall_UsesCacheAndKeepsOneSearch()
     {
         _decode.Vehicles[VinA] = Accord();
 
@@ -38,7 +39,26 @@ public sealed class VinServiceTests : IDisposable
         Assert.Equal(ServiceStatus.Ok, second.Status);
         Assert.Equal(1, _decode.Calls);
         Assert.Equal(1, _recalls.Calls);
-        Assert.Equal(2, await _db.VinSearches.CountAsync());
+        Assert.Equal(1, await _db.VinSearches.CountAsync());
+    }
+
+    [Fact]
+    public async Task Decode_RepeatedVin_UpdatesTheExistingSearch()
+    {
+        var old = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        _db.VinSearches.Add(new VinSearch { Vin = VinA, Make = "OLD", SearchedAt = old });
+        await _db.SaveChangesAsync();
+        _decode.Vehicles[VinA] = Accord();
+        _recalls.Recalls = [new NhtsaRecall { CampaignNumber = "19V182000" }];
+
+        await _service.DecodeAsync(VinA);
+
+        var search = await _db.VinSearches.SingleAsync();
+        Assert.Equal("HONDA", search.Make);
+        Assert.Equal("Accord", search.Model);
+        Assert.Equal(2003, search.ModelYear);
+        Assert.Equal(1, search.RecallCount);
+        Assert.True(search.SearchedAt > old);
     }
 
     [Fact]

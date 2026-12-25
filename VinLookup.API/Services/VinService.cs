@@ -4,6 +4,7 @@ using Microsoft.Extensions.Caching.Memory;
 using VinLookup.API.Common;
 using VinLookup.API.Data;
 using VinLookup.API.DTOs;
+using VinLookup.API.Entities;
 using VinLookup.API.Interfaces;
 using VinLookup.API.Mappings;
 using VinLookup.API.Services.Nhtsa;
@@ -171,8 +172,33 @@ public class VinService(
 
     private async Task SaveSearchAsync(CachedLookup lookup, CancellationToken cancellationToken)
     {
-        db.VinSearches.Add(lookup.Result.ToEntity(
-            lookup.Make, lookup.Model, lookup.ModelYear, DateTime.UtcNow));
+        try
+        {
+            await AddOrUpdateSearchAsync(lookup, cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Another request added or deleted the row for this VIN in the meantime; start again from the current row.
+            db.ChangeTracker.Clear();
+            await AddOrUpdateSearchAsync(lookup, cancellationToken);
+        }
+    }
+
+    private async Task AddOrUpdateSearchAsync(CachedLookup lookup, CancellationToken cancellationToken)
+    {
+        var vin = lookup.Result.Vin;
+        var search = await db.VinSearches.FirstOrDefaultAsync(x => x.Vin == vin, cancellationToken);
+        if (search is null)
+        {
+            search = new VinSearch { Vin = vin };
+            db.VinSearches.Add(search);
+        }
+
+        search.Make = lookup.Make;
+        search.Model = lookup.Model;
+        search.ModelYear = lookup.ModelYear;
+        search.SearchedAt = DateTime.UtcNow;
+        search.RecallCount = lookup.Result.Recalls.Count;
         await db.SaveChangesAsync(cancellationToken);
     }
 

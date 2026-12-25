@@ -1,6 +1,6 @@
 namespace VinLookup.API.Entities;
 
-/// <summary>One row per lookup; feeds the "recent searches" history.</summary>
+/// <summary>One row per VIN, updated on every lookup; feeds the "recent searches" history.</summary>
 public class VinSearch
 {
     public int Id { get; set; }

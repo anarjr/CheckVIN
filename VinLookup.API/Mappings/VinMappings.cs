@@ -28,17 +28,6 @@ public static class VinMappings
         Remedy = recall.Remedy
     };
 
-    public static VinSearch ToEntity(
-        this VinResultDto result, string make, string? model, int? modelYear, DateTime searchedAt) => new()
-    {
-        Vin = result.Vin,
-        Make = make,
-        Model = model,
-        ModelYear = modelYear,
-        SearchedAt = searchedAt,
-        RecallCount = result.Recalls.Count
-    };
-
     // NHTSA sends recall dates day first.
     private static DateOnly? ParseDate(string? value) =>
         DateOnly.TryParseExact(value, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)

@@ -56,6 +56,9 @@ namespace VinLookup.API.Migrations
 
                     b.HasIndex("SearchedAt");
 
+                    b.HasIndex("Vin")
+                        .IsUnique();
+
                     b.ToTable("VinSearches");
                 });
 #pragma warning restore 612, 618
