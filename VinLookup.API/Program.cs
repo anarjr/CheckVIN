@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VinLookup.API.Data;
+using VinLookup.API.Interfaces;
+using VinLookup.API.Services.Nhtsa;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +10,18 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+
+// The default HttpClient loggers write the request URL, which contains the VIN, at Information level.
+builder.Services.AddHttpClient<INhtsaDecodeClient, NhtsaDecodeClient>(client =>
+{
+    client.BaseAddress = new Uri("https://vpic.nhtsa.dot.gov/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+}).RemoveAllLoggers();
+builder.Services.AddHttpClient<INhtsaRecallClient, NhtsaRecallClient>(client =>
+{
+    client.BaseAddress = new Uri("https://api.nhtsa.gov/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+}).RemoveAllLoggers();
 
 var app = builder.Build();
 
