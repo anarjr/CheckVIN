@@ -23,4 +23,21 @@ public class VinController(IVinApiClient api) : Controller
         TempData["Error"] = result.Error;
         return RedirectToAction(nameof(Details), new { vin });
     }
+
+    /// <summary>Shows the form; compares as soon as at least two VINs are given.</summary>
+    public async Task<IActionResult> Compare(string?[] vins, CancellationToken cancellationToken)
+    {
+        var model = new CompareViewModel();
+        for (var i = 0; i < Math.Min(vins.Length, model.Vins.Length); i++) model.Vins[i] = vins[i];
+
+        var filled = model.Vins.Where(vin => !string.IsNullOrWhiteSpace(vin)).Select(vin => vin!).ToList();
+        if (filled.Count >= 2)
+        {
+            var result = await api.CompareAsync(filled, cancellationToken);
+            model.Result = result.Value;
+            model.Error = result.Error;
+        }
+
+        return View(model);
+    }
 }

@@ -1,0 +1,50 @@
+@model HistoryViewModel
+@{
+    ViewData["Title"] = "History";
+}
+<h1 class="h3">Search history</h1>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+else if (Model.Searches.Count == 0)
+{
+    <p class="text-muted">No searches yet.</p>
+}
+else
+{
+    <div class="table-responsive card shadow-sm">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Date (UTC)</th>
+                    <th scope="col">VIN</th>
+                    <th scope="col">Make</th>
+                    <th scope="col">Model</th>
+                    <th scope="col">Year</th>
+                    <th scope="col">Recalls</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var search in Model.Searches)
+                {
+                    <tr>
+                        <td class="text-nowrap">@search.SearchedAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</td>
+                        <td><a class="vin" asp-controller="Vin" asp-action="Details" asp-route-vin="@search.Vin">@search.Vin</a></td>
+                        <td>@(search.Make ?? "-")</td>
+                        <td>@(search.Model ?? "-")</td>
+                        <td>@(search.ModelYear?.ToString() ?? "-")</td>
+                        <td>@search.RecallCount</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@search.Id" method="post">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

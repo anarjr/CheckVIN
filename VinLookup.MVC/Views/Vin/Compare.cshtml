@@ -1,0 +1,69 @@
+@model CompareViewModel
+@{
+    ViewData["Title"] = "Compare VINs";
+}
+<h1 class="h3">Compare VINs</h1>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+
+<form asp-action="Compare" method="get" class="card card-body shadow-sm mb-4 needs-validation" novalidate>
+    <div class="row g-3">
+        @for (var i = 0; i < Model.Vins.Length; i++)
+        {
+            var isOptional = i == 2;
+            <div class="col-md-4">
+                <label class="form-label" for="vin-@i">VIN @(i + 1) @(isOptional ? "(optional)" : "")</label>
+                <input class="form-control vin vin-input" id="vin-@i" name="vins" value="@Model.Vins[i]"
+                       pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" required="@(!isOptional)"
+                       autocomplete="off" spellcheck="false" />
+                <div class="invalid-feedback">Enter 17 characters: digits and letters, without I, O and Q.</div>
+            </div>
+        }
+    </div>
+    <div class="mt-3"><button class="btn btn-primary" type="submit">Compare</button></div>
+</form>
+
+@if (Model.Result is { } result)
+{
+    <div class="table-responsive card shadow-sm">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th scope="col"></th>
+                    @foreach (var car in result.Results)
+                    {
+                        <th scope="col">
+                            <div>@car.DisplayName</div>
+                            <a class="vin small fw-normal" asp-action="Details" asp-route-vin="@car.Vin">@car.Vin</a>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in result.Rows)
+                {
+                    <tr class="@(row.IsDifferent ? "table-warning" : "")">
+                        <th scope="row">@row.Label</th>
+                        @foreach (var value in row.Values)
+                        {
+                            <td>@value</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <th scope="row">Recall count</th>
+                    @foreach (var car in result.Results)
+                    {
+                        <td>@(car.RecallsChecked ? car.Recalls.Count.ToString() : "Not checked")</td>
+                    }
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p class="text-muted small mt-2">Highlighted rows are different.</p>
+}
