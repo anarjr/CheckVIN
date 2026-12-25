@@ -1,4 +1,4 @@
-using System.Text.Json;
+using System.Net;
 using VinLookup.API.DTOs;
 using VinLookup.API.Interfaces;
 using VinLookup.API.Mappings;
@@ -9,6 +9,8 @@ public class WikimediaPhotoClient(HttpClient http, ILogger<WikimediaPhotoClient>
 {
     private const int MaxPhotos = 4;
     private const int MinWidth = 400;
+    private const int MaxAttempts = 3;
+    private const string TooBusyCode = "cirrussearch-too-busy-error";
     private const string SearchUrl =
         "w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=10" +
         "&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=800&gsrsearch=";
@@ -16,25 +18,15 @@ public class WikimediaPhotoClient(HttpClient http, ILogger<WikimediaPhotoClient>
     private static readonly string[] SkippedTitleWords =
         ["logo", "emblem", "badge", "interior", "engine", "diagram", "map", "svg"];
 
+    /// <summary>Wait before the second attempt; twice as long before the third.</summary>
+    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(1);
+
     public async Task<IReadOnlyList<CarPhotoDto>> SearchAsync(
         string query, CancellationToken cancellationToken = default)
     {
         try
         {
-            using var response = await http.GetAsync(SearchUrl + Uri.EscapeDataString(query), cancellationToken);
-            if (!response.IsSuccessStatusCode)
-            {
-                logger.LogWarning("Wikimedia search returned status {StatusCode}", (int)response.StatusCode);
-                return [];
-            }
-
-            var body = await response.Content.ReadFromJsonAsync<WikimediaResponse>(cancellationToken);
-            if (body?.Error is not null)
-            {
-                logger.LogWarning("Wikimedia search returned error {ErrorCode}", body.Error.Code);
-                return [];
-            }
-
+            var body = await GetWithRetryAsync(SearchUrl + Uri.EscapeDataString(query), cancellationToken);
             return (body?.Query?.Pages?.Values ?? Enumerable.Empty<WikimediaPage>())
                 .Where(HasUsableTitle)
                 .OrderBy(page => page.Index)
@@ -50,6 +42,29 @@ public class WikimediaPhotoClient(HttpClient http, ILogger<WikimediaPhotoClient>
         {
             logger.LogWarning(ex, "Wikimedia search failed");
             return [];
+        }
+    }
+
+    /// <summary>Returns null when the search failed. "Too busy" is common and usually over within seconds.</summary>
+    private async Task<WikimediaResponse?> GetWithRetryAsync(string url, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            using var response = await http.GetAsync(url, cancellationToken);
+            var body = response.IsSuccessStatusCode
+                ? await response.Content.ReadFromJsonAsync<WikimediaResponse>(cancellationToken)
+                : null;
+            if (response.IsSuccessStatusCode && body?.Error is null) return body;
+
+            logger.LogWarning("Wikimedia search attempt {Attempt} failed: status {StatusCode}, error {ErrorCode}",
+                attempt, (int)response.StatusCode, body?.Error?.Code);
+
+            var isTemporary = body?.Error?.Code == TooBusyCode
+                              || response.StatusCode == HttpStatusCode.TooManyRequests
+                              || (int)response.StatusCode >= 500;
+            if (!isTemporary || attempt == MaxAttempts) return null;
+
+            await Task.Delay(RetryDelay * attempt, cancellationToken);
         }
     }
 

@@ -16,6 +16,7 @@ namespace VinLookup.Tests;
 public sealed class CarPhotoServiceTests : IDisposable
 {
     private const string Vin = "WBA3A5C51DF358246";
+    private const string Busy = """{"error":{"code":"cirrussearch-too-busy-error"}}""";
     private const string Empty = """{"batchcomplete":""}""";
 
     private readonly FakeDecodeClient _decode = new();
@@ -32,7 +33,7 @@ public sealed class CarPhotoServiceTests : IDisposable
         _http = new RecordingHttpHandler(request => _answer(Query(request.RequestUri!)));
         var photoClient = new WikimediaPhotoClient(
             new HttpClient(_http) { BaseAddress = new Uri("https://commons.test/") },
-            NullLogger<WikimediaPhotoClient>.Instance);
+            NullLogger<WikimediaPhotoClient>.Instance) { RetryDelay = TimeSpan.Zero };
         _service = new CarPhotoService(
             new VinService(_decode, new FakeRecallClient(), _cache, _db), photoClient, _cache);
 
@@ -138,12 +139,33 @@ public sealed class CarPhotoServiceTests : IDisposable
     [Theory]
     [InlineData(HttpStatusCode.InternalServerError, "")]
     [InlineData(HttpStatusCode.OK, "not json")]
-    [InlineData(HttpStatusCode.OK, """{"error":{"code":"cirrussearch-too-busy-error"}}""")]
+    [InlineData(HttpStatusCode.OK, Busy)]
     public async Task Error_ReturnsEmptyList(HttpStatusCode status, string body)
     {
         _answer = _ => Json(body, status);
 
         Assert.Empty(await GetAsync());
+    }
+
+    [Fact]
+    public async Task TooBusy_RepeatsTheSameQuery()
+    {
+        _answer = _ => _http.Requests.Count < 3 ? Json(Busy) : Json(Pages(Page("a.jpg")));
+
+        Assert.Single(await GetAsync());
+        Assert.Equal(["2013 BMW 328i", "2013 BMW 328i", "2013 BMW 328i"], _http.Requests.Select(Query));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.OK, Busy, 9)]
+    [InlineData(HttpStatusCode.TooManyRequests, "", 9)]
+    [InlineData(HttpStatusCode.Forbidden, "", 3)]
+    public async Task Failure_IsRepeatedOnlyWhenTemporary(HttpStatusCode status, string body, int expectedRequests)
+    {
+        _answer = _ => Json(body, status);
+
+        Assert.Empty(await GetAsync());
+        Assert.Equal(expectedRequests, _http.Requests.Count);
     }
 
     [Fact]
